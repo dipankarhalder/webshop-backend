@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  ws-admin-currency:
+    build:
+      context: ..
+      dockerfile: ws-admin-currency/Dockerfile
+      target: builder
+    working_dir: /app/ws-admin-currency
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app/ws-admin-currency
+      - /app/ws-admin-currency/node_modules
+      - ../common/dist:/app/common/dist
+      - media_data:/app/ws-admin-currency/public/images
+    environment:
+      - SERVICE_NAME=ws-admin-currency
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
+  media_data:
