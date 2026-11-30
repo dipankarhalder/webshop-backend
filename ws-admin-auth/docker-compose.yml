@@ -1,0 +1,32 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  ws-admin-auth:
+    build:
+      context: ..
+      dockerfile: ws-admin-auth/Dockerfile
+      target: builder
+    working_dir: /app/ws-admin-auth
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app/ws-admin-auth
+      - /app/ws-admin-auth/node_modules
+      - ../common/dist:/app/common/dist
+    environment:
+      - SERVICE_NAME=ws-admin-auth
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+      - JWT_REFRESH_KEY=dev-refresh-secret
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
