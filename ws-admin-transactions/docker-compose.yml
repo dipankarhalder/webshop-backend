@@ -1,0 +1,31 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  ws-admin-transactions:
+    build:
+      context: ..
+      dockerfile: ws-admin-transactions/Dockerfile
+      target: builder
+    working_dir: /app/ws-admin-transactions
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app/ws-admin-transactions
+      - /app/ws-admin-transactions/node_modules
+      - ../common/dist:/app/common/dist
+    environment:
+      - SERVICE_NAME=ws-admin-transactions
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:

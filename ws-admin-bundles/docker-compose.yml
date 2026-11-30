@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  ws-admin-bundles:
+    build:
+      context: ..
+      dockerfile: ws-admin-bundles/Dockerfile
+      target: builder
+    working_dir: /app/ws-admin-bundles
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app/ws-admin-bundles
+      - /app/ws-admin-bundles/node_modules
+      - ../common/dist:/app/common/dist
+      - media_data:/app/ws-admin-bundles/public/images
+    environment:
+      - SERVICE_NAME=ws-admin-bundles
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
+  media_data:

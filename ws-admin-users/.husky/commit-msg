@@ -1,0 +1,26 @@
+#!/bin/sh
+COMMIT_MSG_FILE="$1"
+COMMIT_MSG=$(head -n 1 "$COMMIT_MSG_FILE")
+
+PATTERN="^(feat|fix|docs|style|refactor|test|chore|perf|hotfix|err|revert)(\([a-zA-Z0-9._-]+\))?: .+"
+
+if ! echo "$COMMIT_MSG" | grep -qE "$PATTERN"; then
+  echo ""
+  echo "❌ Invalid commit message format!"
+  echo ""
+  echo "Your commit message:"
+  echo "  $COMMIT_MSG"
+  echo ""
+  echo "Required format:"
+  echo "  <prefix>(optional-scope): <description>"
+  echo ""
+  echo "Allowed prefixes:"
+  echo "  feat, fix, docs, style, refactor, test, chore, perf, hotfix, err, revert"
+  echo ""
+  echo "Examples:"
+  echo "  feat: implement autocomplete search"
+  echo "  fix(experience): resolve datepicker alignment issue"
+  echo "  hotfix: patch critical production cookie leak"
+  echo ""
+  exit 1
+fi
