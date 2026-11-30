@@ -36,4 +36,6 @@ const AttributeSchema = new Schema<IAttribute>(
     { timestamps: true, collection: 'attributes' }
 );
 
+AttributeSchema.index({ game_xsolla_id: 1, external_id: 1 }, { unique: true });
+
 export const Attribute = mongoose.models.Attribute || mongoose.model<IAttribute>('Attribute', AttributeSchema);

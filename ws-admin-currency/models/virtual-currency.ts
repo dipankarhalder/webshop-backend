@@ -33,5 +33,8 @@ const VirtualCurrencySchema = new Schema<IVirtualCurrency>(
     { timestamps: true, collection: 'virtual_currencies' }
 );
 
+VirtualCurrencySchema.index({ game_xsolla_id: 1, currency_sku: 1 }, { unique: true });
+VirtualCurrencySchema.index({ currency_name: 'text', description: 'text' });
+
 export const VirtualCurrency =
     mongoose.models.VirtualCurrency || mongoose.model<IVirtualCurrency>('VirtualCurrency', VirtualCurrencySchema);

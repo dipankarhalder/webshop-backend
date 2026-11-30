@@ -1,111 +1,53 @@
-import express, {Request, Response} from 'express';
-import multer from 'multer';
-
-import {currentUser} from '../middlewares/current-user';
-import {validateFile} from '../middlewares/validate-file';
+import express, { Request, Response } from 'express';
+import {
+    currentUser,
+    requireAuth,
+    createUploadMiddleware,
+    verifyAndOptimizeUploadedFile,
+    deleteUploadedFile,
+    buildUploadedFileUrl
+} from '@webshop/common';
 
 const router = express.Router();
+const upload = createUploadMiddleware('./public/images');
+const MEDIA_PREFIX = '/api/v1/items/images';
 
-const storageEngine = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, './public/images')
-    },
-    filename: (req, file, cb) => {
-        cb(null, Date.now() + '--' + file.originalname);
-    }
-});
-
-const upload = multer({
-    storage: storageEngine
-});
-
-let URL = 'http://127.0.0.1:3000/images';
-router.post('/api/v1/items/upload/single', currentUser, upload.single('i_image'), (request: Request, response: Response) => {
-    
-    let data;
-    /********************************************************************************************************** */
-    if(request.currentUser == null) {
-        data = {
-            'status': request.currentUser == null ? 0 : 1,
-            'data': request.currentUser || [],
-            'message': request.currentUser == null ? 'Unauthorized Access' : 'Authorized Access'
+router.post(
+    ['/api/v1/items/upload', '/api/v1/upload/single'],
+    currentUser,
+    requireAuth,
+    upload.single('item_image'),
+    async (request: Request, response: Response) => {
+        if (!request.file) {
+            return response.status(400).send({
+                status: 0,
+                image_url: '',
+                message: 'File upload error: no valid file provided.'
+            });
         }
-        return response.status(401).send(data);
+
+        const filename = await verifyAndOptimizeUploadedFile(request.file);
+
+        return response.status(200).send({
+            status: 1,
+            image_url: buildUploadedFileUrl(request, filename, MEDIA_PREFIX),
+            message: ''
+        });
     }
-    /********************************************************************************************************** */
-    try {
-        if(request.file?.filename != undefined) {
-            let filename = request.file?.filename;
-            data = {
-                'status': 1,
-                'image_url': URL+'/'+filename,
-                'message': ''
-            };
-            return response.status(200).send(data);
-        } else {
-            data = {
-                'status': 0,
-                'image_url': '',
-                'message': 'Image upload error'
-            };
-            return response.status(500).send(data);
-        }
-    } catch(error) {
-        data = {
-            'status': 1,
-            'image_url': '',
-            'message': 'ERROR: Check the code - '+error
-        };
-        return response.status(500).send(data);
+);
+
+router.delete(
+    '/api/v1/items/upload/:filename',
+    currentUser,
+    requireAuth,
+    async (request: Request, response: Response) => {
+        const deleted = await deleteUploadedFile(String(request.params.filename), './public/images');
+        return response.status(deleted ? 200 : 404).send({
+            status: deleted ? 1 : 0,
+            data: [],
+            message: deleted ? 'File deleted successfully.' : 'File not found.'
+        });
     }
-});
+);
 
-// router.post('/api/v1/upload/multiple', currentUser, upload.array('home_slider_images', 10), (request: Request, response: Response) => {
-//     let data;
-//     /********************************************************************************************************** */
-//     if(request.currentUser == null) {
-//         data = {
-//             'status': request.currentUser == null ? 0 : 1,
-//             'data': request.currentUser || [],
-//             'message': request.currentUser == null ? 'Unauthorized Access' : 'Authorized Access'
-//         }
-//         return response.status(401).send(data);
-//     }
-//     /********************************************************************************************************** */
-//     try {
-
-//         console.log(request.files);
-        
-//         // let imageFiles = JSON.parse(request.files[0]);
-//         // imageFiles.forEach(() => {
-
-//         // })
-
-//         //return response.status(200).send('check console');
-//         //let files = request.file;
-//         //console.log(files);
-        
-//         // let image_urls = '';
-//         // JSON.parse(files).map((filename: any) => {
-//         //     image_urls = image_urls + URL + '/' + 
-//         // })
-
-
-//         // data = {
-//         //     'status': 1,
-//         //     'image_url': URL+'/'+filename,
-//         //     'message': ''
-//         // };
-//         // return response.status(200).send(data);
-    
-//     } catch(error) {
-//         data = {
-//             'status': 1,
-//             'image_url': '',
-//             'message': 'ERROR: Check the code - '+error
-//         };
-//         return response.status(500).send(data);
-//     }
-// });
-
-export {router as uploadFileRouter}
+export { router as uploadFileRouter };
