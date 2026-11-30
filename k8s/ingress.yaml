@@ -1,0 +1,76 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: webshop-ingress
+  namespace: webshop
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "15m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.webshop.local
+      http:
+        paths:
+          - path: /api/v1/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-auth-srv
+                port:
+                  number: 3000
+          - path: /api/v1/settings
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-settings-srv
+                port:
+                  number: 3000
+          - path: /api/v1/attributes
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-attributes-srv
+                port:
+                  number: 3000
+          - path: /api/v1/items
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-items-srv
+                port:
+                  number: 3000
+          - path: /api/v1/bundles
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-bundles-srv
+                port:
+                  number: 3000
+          - path: /api/v1/currency
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-currency-srv
+                port:
+                  number: 3000
+          - path: /api/v1/txns
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-transactions-srv
+                port:
+                  number: 3000
+          - path: /api/v1/users
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-users-srv
+                port:
+                  number: 3000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ws-admin-games-srv
+                port:
+                  number: 3000

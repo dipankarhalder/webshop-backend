@@ -1,0 +1,598 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-auth-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-auth
+  template:
+    metadata:
+      labels:
+        app: ws-admin-auth
+    spec:
+      containers:
+        - name: ws-admin-auth
+          image: webshop/ws-admin-auth:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-auth"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-auth-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-auth
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-settings-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-settings
+  template:
+    metadata:
+      labels:
+        app: ws-admin-settings
+    spec:
+      containers:
+        - name: ws-admin-settings
+          image: webshop/ws-admin-settings:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-settings"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-settings-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-settings
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-games-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-games
+  template:
+    metadata:
+      labels:
+        app: ws-admin-games
+    spec:
+      containers:
+        - name: ws-admin-games
+          image: webshop/ws-admin-games:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-games"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/ws-admin-games/public/images
+              subPath: games
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+      volumes:
+        - name: media-storage
+          persistentVolumeClaim:
+            claimName: media-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-games-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-games
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-attributes-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-attributes
+  template:
+    metadata:
+      labels:
+        app: ws-admin-attributes
+    spec:
+      containers:
+        - name: ws-admin-attributes
+          image: webshop/ws-admin-attributes:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-attributes"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-attributes-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-attributes
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-items-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-items
+  template:
+    metadata:
+      labels:
+        app: ws-admin-items
+    spec:
+      containers:
+        - name: ws-admin-items
+          image: webshop/ws-admin-items:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-items"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/ws-admin-items/public/images
+              subPath: items
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+      volumes:
+        - name: media-storage
+          persistentVolumeClaim:
+            claimName: media-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-items-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-items
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-bundles-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-bundles
+  template:
+    metadata:
+      labels:
+        app: ws-admin-bundles
+    spec:
+      containers:
+        - name: ws-admin-bundles
+          image: webshop/ws-admin-bundles:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-bundles"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/ws-admin-bundles/public/images
+              subPath: bundles
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+      volumes:
+        - name: media-storage
+          persistentVolumeClaim:
+            claimName: media-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-bundles-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-bundles
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-currency-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-currency
+  template:
+    metadata:
+      labels:
+        app: ws-admin-currency
+    spec:
+      containers:
+        - name: ws-admin-currency
+          image: webshop/ws-admin-currency:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-currency"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/ws-admin-currency/public/images
+              subPath: currency
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+      volumes:
+        - name: media-storage
+          persistentVolumeClaim:
+            claimName: media-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-currency-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-currency
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-transactions-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-transactions
+  template:
+    metadata:
+      labels:
+        app: ws-admin-transactions
+    spec:
+      containers:
+        - name: ws-admin-transactions
+          image: webshop/ws-admin-transactions:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-transactions"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-transactions-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-transactions
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-admin-users-depl
+  namespace: webshop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-admin-users
+  template:
+    metadata:
+      labels:
+        app: ws-admin-users
+    spec:
+      containers:
+        - name: ws-admin-users
+          image: webshop/ws-admin-users:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: SERVICE_NAME
+              value: "ws-admin-users"
+          envFrom:
+            - configMapRef:
+                name: webshop-config
+            - secretRef:
+                name: webshop-secrets
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ws-admin-users-srv
+  namespace: webshop
+spec:
+  selector:
+    app: ws-admin-users
+  ports:
+    - name: http
+      protocol: TCP
+      port: 3000
+      targetPort: 3000

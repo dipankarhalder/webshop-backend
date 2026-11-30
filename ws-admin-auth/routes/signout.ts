@@ -1,29 +1,21 @@
-import express, {Request, Response} from 'express';
-import jwt from 'jsonwebtoken';
+import express, { Request, Response } from 'express';
+import { currentUser, connectMongo, AdminUser } from '@webshop/common';
 
 const router = express.Router();
 
-router.post('/api/v1/auth/signout', (request: Request, response: Response) => {
-
-    let data;
-    if(!request.session?._ajwt) {
-        data = {
-            'status': 0,
-            'data': [],
-            'message': 'Unauthorized Access'
-        };
-
-        return response.status(404).send(data);
+router.post('/api/v1/auth/signout', currentUser, connectMongo, async (request: Request, response: Response) => {
+    if (request.currentUser?.admin_user_id) {
+        await AdminUser.findByIdAndUpdate(request.currentUser.admin_user_id, {
+            refresh_token: null
+        });
     }
 
-    request.session._ajwt = null;
-    data = {
-        'status': 1,
-        'data': [],
-        'message': 'Admin successfully logged out.'
-    }
-    return response.status(404).send(data);
-    
+    response.clearCookie('refreshToken');
+    return response.status(200).send({
+        status: 1,
+        data: [],
+        message: 'Signed out successfully.'
+    });
 });
 
-export {router as signoutUserRouter}
+export { router as signoutUserRouter };

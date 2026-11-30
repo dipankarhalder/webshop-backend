@@ -50,4 +50,7 @@ const VirtualItemSchema = new Schema<IVirtualItem>(
     { timestamps: true, collection: 'virtual_items' }
 );
 
+VirtualItemSchema.index({ game_xsolla_id: 1, virtual_item_sku: 1 }, { unique: true });
+VirtualItemSchema.index({ virtual_item_name: 'text', virtual_item_desc: 'text' });
+
 export const VirtualItem = mongoose.models.VirtualItem || mongoose.model<IVirtualItem>('VirtualItem', VirtualItemSchema);
