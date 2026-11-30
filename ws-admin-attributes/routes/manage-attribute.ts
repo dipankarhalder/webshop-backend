@@ -1,9 +1,12 @@
 import express, { Request, Response } from 'express';
 import { body } from 'express-validator';
-
-import { validateRequest } from '../middlewares/validate-request';
-import { connectMongo } from '../middlewares/mongo-connect';
-import { currentUser } from '../middlewares/current-user';
+import {
+    validateRequest,
+    connectMongo,
+    currentUser,
+    requireAuth,
+    parsePagination
+} from '@webshop/common';
 import { Attribute } from '../models/attribute';
 
 const router = express.Router();
@@ -13,31 +16,22 @@ router.post('/api/v1/attributes/getall', [
         .trim()
         .notEmpty()
         .withMessage('Please provide a valid game Id.')
-], currentUser, validateRequest, connectMongo, async (request: Request, response: Response) => {
-    if (request.currentUser == null) {
-        return response.status(401).send({
-            status: 0,
-            data: [],
-            message: 'Unauthorized Access'
-        });
-    }
-
+], currentUser, requireAuth, validateRequest, connectMongo, async (request: Request, response: Response) => {
     const { game_xsolla_id } = request.body;
+    const { page, limit, skip, projection } = parsePagination(request.query, request.body);
+    const filter = { game_xsolla_id: String(game_xsolla_id) };
 
-    try {
-        const attributes = await Attribute.find({ game_xsolla_id: String(game_xsolla_id) }).lean();
-        return response.status(200).send({
-            status: 1,
-            data: attributes,
-            message: ''
-        });
-    } catch (error) {
-        return response.status(500).send({
-            status: 0,
-            data: [],
-            message: 'ERROR: Some issue related to DB query'
-        }).end();
-    }
+    const [attributes, total] = await Promise.all([
+        Attribute.find(filter, projection).skip(skip).limit(limit).lean(),
+        Attribute.countDocuments(filter)
+    ]);
+
+    return response.status(200).send({
+        status: 1,
+        data: attributes,
+        pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+        message: ''
+    });
 });
 
 export { router as getAttributesByGameRouter };

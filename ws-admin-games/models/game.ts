@@ -38,4 +38,7 @@ const GameSchema = new Schema<IGame>(
     { timestamps: true, collection: 'games' }
 );
 
+GameSchema.index({ game_xsolla_status: 1, createdAt: -1 });
+GameSchema.index({ game_xsolla_name: 'text', game_xsolla_desc: 'text' });
+
 export const Game = mongoose.models.Game || mongoose.model<IGame>('Game', GameSchema);

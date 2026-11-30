@@ -1,60 +1,61 @@
-import {Request, Response, NextFunction} from 'express';
 import express from 'express';
 import 'express-async-error';
-import bodyParser, {json} from 'body-parser';
 import cors from 'cors';
-import cookieSession from 'cookie-session';
-import jwt from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';
-/*********************************************** */
-/********** Routers as middlewire ****************/
-/*********************************************** */
-import {signInRouter} from './routes/signin';
-import {currentUserRouter} from './routes/current-user';
-import {signoutUserRouter} from './routes/signout';
-import {pingService} from './routes/ping';
-/*********************************************** */
-/*********************************************** */
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import {
+    httpLogger,
+    errorHandler,
+    getAllowedOrigins,
+    createPingRouter,
+    compressionMiddleware,
+    sanitizeInput
+} from '@webshop/common';
+
+import { signInRouter } from './routes/signin';
+import { signUpRouter } from './routes/signup';
+import { refreshTokenRouter } from './routes/refresh-token';
+import { currentUserRouter } from './routes/current-user';
+import { signoutUserRouter } from './routes/signout';
 
 const app = express();
-app.set('trust proxy', true);
+app.set('trust proxy', 1);
 
-app.use(json());
+app.use(helmet());
+app.use(compressionMiddleware());
+app.use(httpLogger);
 app.use(cors({
-  credentials: true,
-  origin: [
-      'http://localhost:3000', 'http://localhost:8080', 'http://localhost:4200', 'http://localhost:4000', 'http://webshop-admin.godspeedgames.com'
-  ]
+    credentials: true,
+    origin: getAllowedOrigins()
 }));
-app.use((req, res, next) => {
-    const allowedOrigins = ['http://127.0.0.1:3000', 'http://localhost:3000', 'http://webshop-admin.godspeedgames.com'];
-    const origin: any = req.headers.origin;
-    if (allowedOrigins.includes(origin)) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-    }
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(sanitizeInput);
 
-    //res.header("Access-Control-Allow-Origin", allowedOrigins);
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header(
-      "Access-Control-Allow-Headers", 
-      "Origin, X-Requested-With, Content-Type, Authorization"
-    );
-    if (req.method === 'OPTIONS') {
-      res.header(
-        'Access-Control-Allow-Methods', 
-        'PUT, POST, PATCH, DELETE, GET'
-      );
-      return res.status(200).json({});
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: Number(process.env.AUTH_RATE_LIMIT_MAX || 30),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: 0,
+        data: [],
+        message: 'Too many authentication attempts, please try again later.'
     }
-    next();
 });
 
-app.use(cookieParser());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
-app.use(bodyParser.raw());
+app.use('/api/v1/auth/signin', authLimiter);
+app.use('/api/v1/auth/signup', authLimiter);
+
 app.use(signInRouter);
+app.use(signUpRouter);
+app.use(refreshTokenRouter);
 app.use(currentUserRouter);
 app.use(signoutUserRouter);
-app.use(pingService);
-export {app}
+app.use(createPingRouter('ws-admin-auth'));
+
+app.use(errorHandler);
+
+export { app };

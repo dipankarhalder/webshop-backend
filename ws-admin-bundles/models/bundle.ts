@@ -41,4 +41,7 @@ const BundleSchema = new Schema<IBundle>(
     { timestamps: true, collection: 'bundles' }
 );
 
+BundleSchema.index({ game_xsolla_id: 1, bundle_sku: 1 }, { unique: true });
+BundleSchema.index({ bundle_name: 'text', bundle_desc: 'text' });
+
 export const Bundle = mongoose.models.Bundle || mongoose.model<IBundle>('Bundle', BundleSchema);

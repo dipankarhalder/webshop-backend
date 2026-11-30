@@ -1,70 +1,48 @@
-import express, {Request, Response, NextFunction} from 'express';
+import express from 'express';
 import 'express-async-error';
-import {json} from 'body-parser';
 import cors from 'cors';
-import cookieSession from 'cookie-session';
 import cookieParser from 'cookie-parser';
-/*********************************************** */
-/********** Routers as middlewire ****************/
-/*********************************************** */
-//import {updateFileRouter} from './routes/upload-file';
-import {addBundleRouter} from './routes/add-bundle';
-import {getBundleByGameRouter} from './routes/get-bundles-bygame';
-import {getBundleByIdRouter} from './routes/get-bundle-byid';
-import {uploadFileRouter} from './routes/upload-file';
-import { pingService } from './routes/ping';
-/*********************************************** */
-/*********************************************** */
+import helmet from 'helmet';
+import {
+    httpLogger,
+    errorHandler,
+    getAllowedOrigins,
+    createPingRouter,
+    compressionMiddleware,
+    sanitizeInput,
+    createStaticMediaMiddleware
+} from '@webshop/common';
+
+import { addBundleRouter } from './routes/add-bundle';
+import { getBundleByGameRouter } from './routes/get-bundles-bygame';
+import { getBundleByIdRouter } from './routes/get-bundle-byid';
+import { updateBundleRouter } from './routes/update-bundle';
+import { uploadFileRouter } from './routes/upload-file';
 
 const app = express();
 app.set('trust proxy', true);
-// app.use(cookieSession({
-//     signed: false,
-//     secure: false
-// }));
-app.use(json());
+
+app.use(helmet());
+app.use(compressionMiddleware());
+app.use(httpLogger);
 app.use(cors({
     credentials: true,
-    origin: [
-        'http://localhost:3000', 'http://localhost:8080', 'http://localhost:4200', 'http://localhost:4000', 'http://webshop-admin.godspeedgames.com'
-    ]
+    origin: getAllowedOrigins()
 }));
-app.use((req, res, next) => {
-    const allowedOrigins = ['http://127.0.0.1:3000', 'http://localhost:3000', 'http://webshop-admin.godspeedgames.com'];
-    const origin: any = req.headers.origin;
-    if (allowedOrigins.includes(origin)) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-    }
-    //res.header("Access-Control-Allow-Origin", allowedOrigins);
-
-    res.header("Access-Control-Allow-Origin", origin);
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header(
-      "Access-Control-Allow-Headers", 
-      "Origin, X-Requested-With, Content-Type, Authorization"
-    );
-    if (req.method === 'OPTIONS') {
-      res.header(
-        'Access-Control-Allow-Methods', 
-        'PUT, POST, PATCH, DELETE, GET'
-      );
-      return res.status(200).json({});
-    }
-    next();
-});
-
-
-
-
-
-
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static('public'));
+app.use(sanitizeInput);
+app.use('/images', createStaticMediaMiddleware('public/images'));
+app.use('/api/v1/bundles/images', createStaticMediaMiddleware('public/images'));
 
 app.use(addBundleRouter);
 app.use(getBundleByGameRouter);
 app.use(getBundleByIdRouter);
+app.use(updateBundleRouter);
 app.use(uploadFileRouter);
-app.use(pingService);
+app.use(createPingRouter('ws-admin-bundles'));
 
-export {app}
+app.use(errorHandler);
+
+export { app };

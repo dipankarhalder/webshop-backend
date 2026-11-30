@@ -1,0 +1,142 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: webshop-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  ws-admin-auth:
+    build:
+      context: .
+      dockerfile: ws-admin-auth/Dockerfile
+    ports:
+      - "3001:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-auth
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+      - JWT_REFRESH_KEY=dev-refresh-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-settings:
+    build:
+      context: .
+      dockerfile: ws-admin-settings/Dockerfile
+    ports:
+      - "3002:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-settings
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-games:
+    build:
+      context: .
+      dockerfile: ws-admin-games/Dockerfile
+    volumes:
+      - games_media:/app/ws-admin-games/public/images
+    ports:
+      - "3003:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-games
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-attributes:
+    build:
+      context: .
+      dockerfile: ws-admin-attributes/Dockerfile
+    ports:
+      - "3004:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-attributes
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-items:
+    build:
+      context: .
+      dockerfile: ws-admin-items/Dockerfile
+    volumes:
+      - items_media:/app/ws-admin-items/public/images
+    ports:
+      - "3005:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-items
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-bundles:
+    build:
+      context: .
+      dockerfile: ws-admin-bundles/Dockerfile
+    volumes:
+      - bundles_media:/app/ws-admin-bundles/public/images
+    ports:
+      - "3006:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-bundles
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-currency:
+    build:
+      context: .
+      dockerfile: ws-admin-currency/Dockerfile
+    volumes:
+      - currency_media:/app/ws-admin-currency/public/images
+    ports:
+      - "3007:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-currency
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-transactions:
+    build:
+      context: .
+      dockerfile: ws-admin-transactions/Dockerfile
+    ports:
+      - "3008:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-transactions
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+  ws-admin-users:
+    build:
+      context: .
+      dockerfile: ws-admin-users/Dockerfile
+    ports:
+      - "3009:3000"
+    environment:
+      - SERVICE_NAME=ws-admin-users
+      - MONGODB_URI=mongodb://mongodb:27017/webshop
+      - JWT_KEY=dev-access-secret
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
+  games_media:
+  items_media:
+  bundles_media:
+  currency_media:

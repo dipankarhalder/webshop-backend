@@ -4,59 +4,73 @@ Backend microservices for the **Webshop** platform, built with **Node.js**, **Ty
 
 ## Tech Stack
 
-- **Runtime & Language:** Node.js, TypeScript (`ts-node-dev`)
-- **Web Framework:** Express
-- **Database & ODM:** MongoDB with Mongoose
-- **Authentication:** JWT (`jsonwebtoken`)
-- **File Uploads:** Local disk storage via `multer` (`./public/images`)
-- **Containerization:** Docker (`node:alpine`)
+- **Runtime & Language:** Node.js, TypeScript (`tsc` for production, `ts-node-dev` for local dev)
+- **Web Framework:** Express with `helmet`, `compression`, `cors`, `express-rate-limit`, and `express-validator`
+- **Database & ODM:** MongoDB with Mongoose (connection pooling, compound & text indexes, NoSQL input sanitization)
+- **Authentication:** Argon2 (`argon2`) password hashing + JWT Access & Refresh tokens (`jsonwebtoken`)
+- **Media Uploads:** Local `multer` disk storage with magic-byte verification, `sharp` image optimization, and persistent volumes (`.jpg`, `.jpeg`, `.png`, `.doc`, `.docx`, `.pdf`)
+- **Logging:** Structured JSON logging via `pino` & `pino-http`
+- **Testing:** Jest & Supertest
+- **Containerization & Orchestration:** Multi-stage Docker (`node:22-alpine`), Docker Compose, and Kubernetes (`k8s/`)
 
-## Microservices Overview
+## Architecture
 
-| Service | Description | Key Endpoints |
-| :--- | :--- | :--- |
-| `ws-admin-auth` | Admin authentication & session check | `/api/v1/auth/signin`, `/api/v1/auth/signout`, `/api/v1/auth/check` |
-| `ws-admin-settings` | Admin account settings | `/api/v1/settings/change-password` |
-| `ws-admin-games` | Game catalog, images & local sync | `/api/v1/manage`, `/api/v1/get`, `/api/v1/update`, `/api/v1/sync`, `/api/v1/games/add`, `/api/v1/upload/*` |
-| `ws-admin-attributes` | Game attributes & attribute values | `/api/v1/attributes/add`, `/api/v1/attributes/value/add`, `/api/v1/attributes/getall`, `/api/v1/attributes/get` |
-| `ws-admin-items` | Virtual items & media uploads | `/api/v1/items/add`, `/api/v1/items/getall`, `/api/v1/items/get`, `/api/v1/upload/*` |
-| `ws-admin-bundles` | Product bundles & media uploads | `/api/v1/bundles/add`, `/api/v1/bundles/getall`, `/api/v1/bundles/get`, `/api/v1/upload/*` |
-| `ws-admin-currency` | Virtual currencies & media uploads | `/api/v1/currency/add`, `/api/v1/currency/getall`, `/api/v1/currency/get`, `/api/v1/upload/*` |
-| `ws-admin-transactions` | Transactions service *(health-check stub)* | `/api/v1/ping` |
-| `ws-admin-users` | Users & wishlist service *(health-check stub)* | `/api/v1/ping` |
-
-> Each service also exposes a health-check endpoint at `/api/v1/ping` (or `/ping` depending on service) and connects to MongoDB on startup.
+- `common/` (`@webshop/common`) — Shared middlewares, Pino logger, global error handler, MongoDB connection helper, Multer/Sharp upload pipeline, pagination helper, and shared `AdminUser` model.
+- `ws-admin-auth` — Admin authentication (bootstrap/protected signup, sign-in, token refresh, session check, sign-out).
+- `ws-admin-settings` — Admin account settings and password updates.
+- `ws-admin-games` — Game catalog, banner/slider media uploads, and local sync.
+- `ws-admin-attributes` — Game attributes and attribute values.
+- `ws-admin-items` — Virtual items catalog and media uploads.
+- `ws-admin-bundles` — Product bundles catalog and media uploads.
+- `ws-admin-currency` — Virtual currencies catalog and media uploads.
+- `ws-admin-transactions` — Order and transaction management.
+- `ws-admin-users` — Storefront user, tagging, and wishlist management.
 
 ## Environment Variables
 
-Each service supports the following environment variables:
+Each service includes a `.env.example` file. Copy it to `.env` before running locally:
 
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/webshop
-JWT_KEY=your_jwt_secret
+```bash
+cp ws-admin-auth/.env.example ws-admin-auth/.env
 ```
 
-- `MONGODB_URI` — MongoDB connection string (defaults to `mongodb://127.0.0.1:27017/webshop`).
-- `JWT_KEY` — Secret key used to sign/verify JWT tokens in `ws-admin-auth` (defaults to `gsg-webshop-xsolla` if unset).
+Key variables:
+- `PORT` — Service port (default `3000`)
+- `MONGODB_URI` — MongoDB connection string (default `mongodb://127.0.0.1:27017/webshop`)
+- `JWT_KEY` / `JWT_REFRESH_KEY` — Secrets for access and refresh tokens
+- `ADMIN_SETUP_SECRET` — Optional setup secret for creating additional admins in `ws-admin-auth`
+- `CORS_ORIGINS` — Comma-separated list of allowed frontend origins
+- `UPLOAD_BASE_URL` / `MAX_UPLOAD_SIZE_MB` — Media upload URL prefix and size limit
 
 ## Running Locally
 
-Make sure MongoDB is running locally (or provide `MONGODB_URI`), then inside any service directory:
+1. Build the shared package:
+   ```bash
+   cd common && npm install && npm run build
+   ```
+2. Build and start any microservice:
+   ```bash
+   cd ws-admin-auth && npm install && npm run build && npm start
+   ```
+
+## Running Tests
 
 ```bash
-cd ws-admin-auth
-npm install
-npm start
+cd common && npm test
+cd ws-admin-auth && npm test
 ```
 
-Each service listens on port `3000` by default.
+## Docker Compose & Kubernetes
 
-## Docker
-
-Each microservice includes its own `Dockerfile` (`node:alpine`, exposes port `3000`, runs `npm start`).
+Run the full backend stack (MongoDB + all 9 microservices) locally with Docker Compose:
 
 ```bash
-cd ws-admin-auth
-docker build -t ws-admin-auth .
-docker run -p 3000:3000 -e MONGODB_URI="mongodb://host.docker.internal:27017/webshop" ws-admin-auth
+docker compose up --build
+```
+
+Production-ready Kubernetes manifests (Namespace, ConfigMap, Secret, MongoDB + PVC, Media PVC, Deployments with `/health` & `/ready` probes, Services, and NGINX Ingress) are located in `k8s/`:
+
+```bash
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/
 ```
