@@ -1,0 +1,9 @@
+export const SERVICE_NAME = 'ws-admin-games';
+export const UPLOAD_DIR = './public/images';
+export const STATIC_IMAGES_ROUTE = '/images';
+export const MEDIA_PREFIX = '/api/v1/games/images';
+export const MAX_SLIDER_IMAGES = 10;
+export const STATUS_ACTIVE = 'Y';
+export const STATUS_DELETED = 'D';
+export const IMAGE_PURPOSE_GAME_PAGE = 'game_page';
+export const IMAGE_PURPOSE_HOME_PAGE = 'home_page';

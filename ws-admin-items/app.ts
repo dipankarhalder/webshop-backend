@@ -18,6 +18,8 @@ import { getItemsByGameRouter } from './routes/get-items-bygame';
 import { getItemByIdRouter } from './routes/get-items-byid';
 import { uploadFileRouter } from './routes/upload-file';
 
+import { MEDIA_PREFIX, SERVICE_NAME, STATIC_IMAGES_ROUTE, UPLOAD_DIR } from './constants';
+
 const app = express();
 app.set('trust proxy', true);
 
@@ -32,14 +34,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(sanitizeInput);
-app.use('/images', createStaticMediaMiddleware('public/images'));
-app.use('/api/v1/items/images', createStaticMediaMiddleware('public/images'));
+app.use(STATIC_IMAGES_ROUTE, createStaticMediaMiddleware(UPLOAD_DIR));
+app.use(MEDIA_PREFIX, createStaticMediaMiddleware(UPLOAD_DIR));
 
 app.use(addVirtualItemRouter);
 app.use(getItemsByGameRouter);
 app.use(getItemByIdRouter);
 app.use(uploadFileRouter);
-app.use(createPingRouter('ws-admin-items'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

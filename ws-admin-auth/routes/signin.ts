@@ -11,6 +11,16 @@ import {
     getAccessTokenSecret,
     getRefreshTokenSecret
 } from '@webshop/common';
+import {
+    ADMIN_STATUS_ACTIVE,
+    DEFAULT_ACCESS_TOKEN_EXPIRY,
+    DEFAULT_REFRESH_TOKEN_EXPIRY,
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+    REFRESH_TOKEN_COOKIE_NAME,
+    REFRESH_TOKEN_MAX_AGE_MS
+} from '../constants';
+import { AuthTokenResponseData } from '../types';
 
 const router = express.Router();
 
@@ -21,14 +31,14 @@ router.post('/api/v1/auth/signin', [
     body('admin_password')
         .trim()
         .notEmpty()
-        .isLength({ min: 4, max: 64 })
+        .isLength({ min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
         .withMessage('Please provide a valid password.')
 ], validateRequest, connectMongo, async (request: Request, response: Response) => {
     const { admin_email, admin_password } = request.body;
 
     const user = await AdminUser.findOne({
         admin_user_email: admin_email.toLowerCase(),
-        admin_user_status: 'Y'
+        admin_user_status: ADMIN_STATUS_ACTIVE
     });
 
     if (!user) {
@@ -55,34 +65,36 @@ router.post('/api/v1/auth/signin', [
     };
 
     const accessToken = jwt.sign(payload, getAccessTokenSecret(), {
-        expiresIn: (process.env.ACCESS_TOKEN_EXPIRY || '15m') as jwt.SignOptions['expiresIn']
+        expiresIn: (process.env.ACCESS_TOKEN_EXPIRY || DEFAULT_ACCESS_TOKEN_EXPIRY) as jwt.SignOptions['expiresIn']
     });
 
     const refreshToken = jwt.sign(
         { ...payload, jti: crypto.randomUUID() },
         getRefreshTokenSecret(),
-        { expiresIn: (process.env.REFRESH_TOKEN_EXPIRY || '7d') as jwt.SignOptions['expiresIn'] }
+        { expiresIn: (process.env.REFRESH_TOKEN_EXPIRY || DEFAULT_REFRESH_TOKEN_EXPIRY) as jwt.SignOptions['expiresIn'] }
     );
 
     user.refresh_token = await argon2.hash(refreshToken);
     await user.save();
 
-    response.cookie('refreshToken', refreshToken, {
+    response.cookie(REFRESH_TOKEN_COOKIE_NAME, refreshToken, {
         httpOnly: true,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
-        maxAge: 7 * 24 * 60 * 60 * 1000
+        maxAge: REFRESH_TOKEN_MAX_AGE_MS
     });
+
+    const responseData: AuthTokenResponseData = {
+        admin_user_id: adminUserId,
+        admin_user_email: user.admin_user_email,
+        token: accessToken,
+        accessToken,
+        refreshToken
+    };
 
     return response.status(200).send({
         status: 1,
-        data: {
-            admin_user_id: adminUserId,
-            admin_user_email: user.admin_user_email,
-            token: accessToken,
-            accessToken,
-            refreshToken
-        },
+        data: responseData,
         message: ''
     });
 });

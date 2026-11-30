@@ -1,20 +1,20 @@
 import { Request, Response, NextFunction } from 'express';
 
-const sanitizeObject = (obj: any): any => {
-    if (Array.isArray(obj)) {
-        return obj.map(sanitizeObject);
+const sanitizeValue = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+        return value.map(sanitizeValue);
     }
-    if (obj !== null && typeof obj === 'object') {
-        const cleaned: Record<string, any> = {};
-        for (const [key, value] of Object.entries(obj)) {
+    if (value !== null && typeof value === 'object') {
+        const cleaned: Record<string, unknown> = {};
+        for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
             if (key.startsWith('$') || key.includes('.')) {
                 continue;
             }
-            cleaned[key] = sanitizeObject(value);
+            cleaned[key] = sanitizeValue(val);
         }
         return cleaned;
     }
-    return obj;
+    return value;
 };
 
 export const sanitizeInput = (
@@ -23,7 +23,7 @@ export const sanitizeInput = (
     next: NextFunction
 ) => {
     if (request.body && typeof request.body === 'object') {
-        request.body = sanitizeObject(request.body);
+        request.body = sanitizeValue(request.body);
     }
     if (request.params && typeof request.params === 'object') {
         for (const key of Object.keys(request.params)) {
@@ -37,7 +37,7 @@ export const sanitizeInput = (
             if (key.startsWith('$') || key.includes('.')) {
                 delete request.query[key];
             } else {
-                request.query[key] = sanitizeObject(request.query[key]);
+                request.query[key] = sanitizeValue(request.query[key]) as string | string[];
             }
         }
     }

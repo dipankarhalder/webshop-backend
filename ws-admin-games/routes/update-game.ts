@@ -7,6 +7,7 @@ import {
     requireAuth
 } from '@webshop/common';
 import { Game } from '../models/game';
+import { IGameCustomImage } from '../types';
 
 const router = express.Router();
 
@@ -34,8 +35,9 @@ router.post('/api/v1/update', [
         });
     }
 
-    game.custom_images = game.custom_images.map((img: any) => ({
-        ...(img.toObject?.() ?? img),
+    game.custom_images = game.custom_images.map((img: IGameCustomImage) => ({
+        image: img.image,
+        purpose: img.purpose,
         status: 'D'
     }));
 
