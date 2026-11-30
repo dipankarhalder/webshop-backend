@@ -11,7 +11,7 @@ const router = express.Router();
 
 const listTransactionsHandler = async (request: Request, response: Response) => {
     const { page, limit, skip, projection } = parsePagination(request.query, request.body);
-    const filter: Record<string, any> = {};
+    const filter: Record<string, unknown> = {};
 
     const gameId = request.query.game_xsolla_id || request.body?.game_xsolla_id;
     const status = request.query.status || request.body?.status;

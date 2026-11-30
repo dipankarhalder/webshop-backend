@@ -18,6 +18,8 @@ import { addVirtualCurrencyRouter } from './routes/add-virtual-currency';
 import { getCurrenciesByGameRouter } from './routes/get-currencies-bygame';
 import { getCurrencyByIdRouter } from './routes/get-currency-byid';
 
+import { MEDIA_PREFIX, SERVICE_NAME, STATIC_IMAGES_ROUTE, UPLOAD_DIR } from './constants';
+
 const app = express();
 app.set('trust proxy', true);
 
@@ -32,14 +34,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(sanitizeInput);
-app.use('/images', createStaticMediaMiddleware('public/images'));
-app.use('/api/v1/currency/images', createStaticMediaMiddleware('public/images'));
+app.use(STATIC_IMAGES_ROUTE, createStaticMediaMiddleware(UPLOAD_DIR));
+app.use(MEDIA_PREFIX, createStaticMediaMiddleware(UPLOAD_DIR));
 
 app.use(uploadFileRouter);
 app.use(addVirtualCurrencyRouter);
 app.use(getCurrenciesByGameRouter);
 app.use(getCurrencyByIdRouter);
-app.use(createPingRouter('ws-admin-currency'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

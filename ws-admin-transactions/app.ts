@@ -15,6 +15,9 @@ import {
 import { manageTransactionsRouter } from './routes/manage-transactions';
 import { getTransactionRouter } from './routes/get-transaction';
 import { createTransactionRouter } from './routes/create-transaction';
+import { internalPaymentRouter } from './routes/internal-payment';
+
+import { SERVICE_NAME } from './constants';
 
 const app = express();
 app.set('trust proxy', true);
@@ -31,10 +34,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(sanitizeInput);
 
+app.use(internalPaymentRouter);
 app.use(manageTransactionsRouter);
 app.use(getTransactionRouter);
 app.use(createTransactionRouter);
-app.use(createPingRouter('ws-admin-transactions'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

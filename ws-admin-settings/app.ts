@@ -14,6 +14,8 @@ import {
 
 import { changePasswordRouter } from './routes/change-password';
 
+import { SERVICE_NAME } from './constants';
+
 const app = express();
 app.set('trust proxy', true);
 
@@ -30,7 +32,7 @@ app.use(cookieParser());
 app.use(sanitizeInput);
 
 app.use(changePasswordRouter);
-app.use(createPingRouter('ws-admin-settings'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

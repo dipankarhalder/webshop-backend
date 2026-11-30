@@ -1,24 +1,6 @@
-import mongoose, { Document, Schema } from 'mongoose';
-
-export interface IBundle extends Document {
-    game_xsolla_id: string;
-    bundle_sku: string;
-    bundle_name: string;
-    bundle_desc?: string;
-    bundle_long_desc?: string;
-    is_free: boolean;
-    is_show_in_store: boolean;
-    bundle_status: boolean;
-    per_user_limit: number;
-    per_item_limit: number;
-    image_url?: string;
-    prices: any[];
-    vc_prices: any[];
-    attributes: any[];
-    content: Array<{ sku: string; quantity: number }>;
-    createdAt: Date;
-    updatedAt: Date;
-}
+import mongoose, { Schema } from 'mongoose';
+import { IBundle } from '../types';
+import { DEFAULT_PER_ITEM_LIMIT, DEFAULT_PER_USER_LIMIT } from '../constants';
 
 const BundleSchema = new Schema<IBundle>(
     {
@@ -30,8 +12,8 @@ const BundleSchema = new Schema<IBundle>(
         is_free: { type: Boolean, default: false },
         is_show_in_store: { type: Boolean, default: true },
         bundle_status: { type: Boolean, default: true },
-        per_user_limit: { type: Number, default: 2 },
-        per_item_limit: { type: Number, default: 1 },
+        per_user_limit: { type: Number, default: DEFAULT_PER_USER_LIMIT },
+        per_item_limit: { type: Number, default: DEFAULT_PER_ITEM_LIMIT },
         image_url: { type: String, default: '' },
         prices: { type: Schema.Types.Mixed, default: [] },
         vc_prices: { type: Schema.Types.Mixed, default: [] },

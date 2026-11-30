@@ -9,14 +9,15 @@ import {
     connectMongo,
     AdminUser
 } from '@webshop/common';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../constants';
 
 const router = express.Router();
 
 router.post('/api/v1/settings/change-password', [
     body('password')
         .trim()
-        .isLength({ min: 6, max: 64 })
-        .withMessage('Password must be between 6 and 64 characters.'),
+        .isLength({ min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
+        .withMessage(`Password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`),
     body('confirm_password')
         .trim()
         .notEmpty()
