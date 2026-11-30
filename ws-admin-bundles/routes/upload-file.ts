@@ -7,10 +7,10 @@ import {
     deleteUploadedFile,
     buildUploadedFileUrl
 } from '@webshop/common';
+import { MEDIA_PREFIX, UPLOAD_DIR } from '../constants';
 
 const router = express.Router();
-const upload = createUploadMiddleware('./public/images');
-const MEDIA_PREFIX = '/api/v1/bundles/images';
+const upload = createUploadMiddleware(UPLOAD_DIR);
 
 router.post(
     ['/api/v1/bundles/upload', '/api/v1/upload/single'],

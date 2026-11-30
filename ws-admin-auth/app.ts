@@ -18,6 +18,11 @@ import { signUpRouter } from './routes/signup';
 import { refreshTokenRouter } from './routes/refresh-token';
 import { currentUserRouter } from './routes/current-user';
 import { signoutUserRouter } from './routes/signout';
+import {
+    AUTH_RATE_LIMIT_WINDOW_MS,
+    DEFAULT_AUTH_RATE_LIMIT_MAX,
+    SERVICE_NAME
+} from './constants';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -35,8 +40,8 @@ app.use(cookieParser());
 app.use(sanitizeInput);
 
 const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: Number(process.env.AUTH_RATE_LIMIT_MAX || 30),
+    windowMs: AUTH_RATE_LIMIT_WINDOW_MS,
+    max: Number(process.env.AUTH_RATE_LIMIT_MAX || DEFAULT_AUTH_RATE_LIMIT_MAX),
     standardHeaders: true,
     legacyHeaders: false,
     message: {
@@ -54,7 +59,7 @@ app.use(signUpRouter);
 app.use(refreshTokenRouter);
 app.use(currentUserRouter);
 app.use(signoutUserRouter);
-app.use(createPingRouter('ws-admin-auth'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

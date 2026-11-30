@@ -7,6 +7,7 @@ import {
     requireAuth
 } from '@webshop/common';
 import { Attribute } from '../models/attribute';
+import { IAttributeValue } from '../types';
 
 const router = express.Router();
 
@@ -32,7 +33,7 @@ router.post('/api/v1/attributes/value/add', [
 
     for (const val of values) {
         const exists = attribute.values.some(
-            (v: any) => v.value_external_id === val.external_id || v.value === String(val.value)
+            (v: IAttributeValue) => v.value_external_id === val.external_id || v.value === String(val.value)
         );
         if (exists) {
             return response.status(409).send({

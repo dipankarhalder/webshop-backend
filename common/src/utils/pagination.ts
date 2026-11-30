@@ -6,8 +6,8 @@ export interface PaginationOptions {
 }
 
 export const parsePagination = (
-    query: Record<string, any> = {},
-    body: Record<string, any> = {}
+    query: Record<string, unknown> = {},
+    body: Record<string, unknown> = {}
 ): PaginationOptions => {
     const rawPage = Number(query.page ?? body.page ?? 1);
     const rawLimit = Number(query.limit ?? body.limit ?? 50);

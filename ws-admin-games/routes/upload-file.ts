@@ -7,10 +7,10 @@ import {
     deleteUploadedFile,
     buildUploadedFileUrl
 } from '@webshop/common';
+import { MAX_SLIDER_IMAGES, MEDIA_PREFIX, UPLOAD_DIR } from '../constants';
 
 const router = express.Router();
-const upload = createUploadMiddleware('./public/images');
-const MEDIA_PREFIX = '/api/v1/games/images';
+const upload = createUploadMiddleware(UPLOAD_DIR);
 
 router.post(
     '/api/v1/upload/single',
@@ -40,7 +40,7 @@ router.post(
     '/api/v1/upload/multiple',
     currentUser,
     requireAuth,
-    upload.array('home_slider_images', 10),
+    upload.array('home_slider_images', MAX_SLIDER_IMAGES),
     async (request: Request, response: Response) => {
         const files = (request.files as Express.Multer.File[]) || [];
         const images: string[] = [];
@@ -63,7 +63,7 @@ router.delete(
     currentUser,
     requireAuth,
     async (request: Request, response: Response) => {
-        const deleted = await deleteUploadedFile(String(request.params.filename), './public/images');
+        const deleted = await deleteUploadedFile(String(request.params.filename), UPLOAD_DIR);
         return response.status(deleted ? 200 : 404).send({
             status: deleted ? 1 : 0,
             data: [],

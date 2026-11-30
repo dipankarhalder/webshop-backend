@@ -36,7 +36,7 @@ router.post('/api/v1/bundles/edit', [
         content
     } = request.body;
 
-    const updateFields: Record<string, any> = {};
+    const updateFields: Record<string, unknown> = {};
     if (bundle_name !== undefined) updateFields.bundle_name = bundle_name;
     if (bundle_desc !== undefined) updateFields.bundle_desc = bundle_desc;
     if (bundle_long_desc !== undefined) updateFields.bundle_long_desc = bundle_long_desc;

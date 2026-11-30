@@ -17,6 +17,8 @@ import { addAttributeValuesRouter } from './routes/add-attribute-values';
 import { getAttributesByGameRouter } from './routes/manage-attribute';
 import { getAttributeByIdRouter } from './routes/get-attributes-byid';
 
+import { SERVICE_NAME } from './constants';
+
 const app = express();
 app.set('trust proxy', true);
 
@@ -36,7 +38,7 @@ app.use(addAttributeRouter);
 app.use(addAttributeValuesRouter);
 app.use(getAttributesByGameRouter);
 app.use(getAttributeByIdRouter);
-app.use(createPingRouter('ws-admin-attributes'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

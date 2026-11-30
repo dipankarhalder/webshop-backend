@@ -11,7 +11,7 @@ const router = express.Router();
 
 const listUsersHandler = async (request: Request, response: Response) => {
     const { page, limit, skip, projection } = parsePagination(request.query, request.body);
-    const filter: Record<string, any> = {};
+    const filter: Record<string, unknown> = {};
 
     const isTagged = request.query.is_tagged ?? request.body?.is_tagged;
     const status = request.query.status ?? request.body?.status;

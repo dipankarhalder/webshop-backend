@@ -15,6 +15,9 @@ import {
 import { manageUsersRouter } from './routes/manage-users';
 import { getUserRouter } from './routes/get-user';
 import { updateUserRouter } from './routes/update-user';
+import { userAuthRouter } from './routes/user-auth';
+
+import { SERVICE_NAME } from './constants';
 
 const app = express();
 app.set('trust proxy', true);
@@ -31,10 +34,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(sanitizeInput);
 
+app.use(userAuthRouter);
 app.use(manageUsersRouter);
 app.use(getUserRouter);
 app.use(updateUserRouter);
-app.use(createPingRouter('ws-admin-users'));
+app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
 

@@ -44,7 +44,7 @@ router.patch('/api/v1/users/update', [
     body('email').isEmail().withMessage('Please provide a valid email.')
 ], currentUser, requireAuth, validateRequest, connectMongo, async (request: Request, response: Response) => {
     const { email, username, status, is_tagged, wishlist } = request.body;
-    const updateFields: Record<string, any> = {};
+    const updateFields: Record<string, unknown> = {};
 
     if (username !== undefined) updateFields.username = username;
     if (status !== undefined) updateFields.status = status;

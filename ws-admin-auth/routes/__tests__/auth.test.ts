@@ -1,4 +1,5 @@
 /// <reference types="jest" />
+import type { NextFunction, Request, Response } from 'express';
 import request from 'supertest';
 import { AdminUser } from '@webshop/common';
 import { app } from '../../app';
@@ -12,6 +13,11 @@ interface MockUserRecord {
     save: () => Promise<void>;
 }
 
+interface MockUserQuery {
+    admin_user_email?: string;
+    admin_user_status?: string;
+}
+
 const store = new Map<string, MockUserRecord>();
 let idCounter = 1;
 
@@ -19,10 +25,10 @@ jest.mock('@webshop/common', () => {
     const actual = jest.requireActual('@webshop/common');
     return {
         ...actual,
-        connectMongo: (_req: any, _res: any, next: any) => next(),
+        connectMongo: (_req: Request, _res: Response, next: NextFunction) => next(),
         AdminUser: {
             countDocuments: jest.fn(async () => store.size),
-            findOne: jest.fn(async (query: any) => {
+            findOne: jest.fn(async (query: MockUserQuery) => {
                 for (const user of store.values()) {
                     const emailMatch = !query.admin_user_email || user.admin_user_email === query.admin_user_email;
                     const statusMatch = !query.admin_user_status || user.admin_user_status === query.admin_user_status;
@@ -31,18 +37,18 @@ jest.mock('@webshop/common', () => {
                 return null;
             }),
             findById: jest.fn(async (id: string) => store.get(id) || null),
-            findByIdAndUpdate: jest.fn(async (id: string, update: any) => {
+            findByIdAndUpdate: jest.fn(async (id: string, update: Partial<MockUserRecord>) => {
                 const user = store.get(id);
                 if (!user) return null;
                 Object.assign(user, update);
                 return user;
             }),
-            create: jest.fn(async (doc: any) => {
+            create: jest.fn(async (doc: Partial<MockUserRecord>) => {
                 const id = String(idCounter++);
                 const record: MockUserRecord = {
                     _id: id,
-                    admin_user_email: doc.admin_user_email,
-                    admin_user_password: doc.admin_user_password,
+                    admin_user_email: doc.admin_user_email || '',
+                    admin_user_password: doc.admin_user_password || '',
                     admin_user_status: doc.admin_user_status || 'Y',
                     refresh_token: doc.refresh_token || null,
                     save: async () => {

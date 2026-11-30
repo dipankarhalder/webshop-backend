@@ -1,20 +1,6 @@
-import mongoose, { Document, Schema } from 'mongoose';
-
-export interface IVirtualCurrency extends Document {
-    game_xsolla_id: string;
-    currency_sku: string;
-    currency_name: string;
-    description?: string;
-    long_description?: string;
-    is_free: boolean;
-    is_enabled: boolean;
-    order?: number;
-    image_url?: string;
-    prices: any[];
-    attributes: any[];
-    createdAt: Date;
-    updatedAt: Date;
-}
+import mongoose, { Schema } from 'mongoose';
+import { IVirtualCurrency } from '../types';
+import { DEFAULT_ORDER } from '../constants';
 
 const VirtualCurrencySchema = new Schema<IVirtualCurrency>(
     {
@@ -25,7 +11,7 @@ const VirtualCurrencySchema = new Schema<IVirtualCurrency>(
         long_description: { type: String, default: '' },
         is_free: { type: Boolean, default: false },
         is_enabled: { type: Boolean, default: true },
-        order: { type: Number, default: 1 },
+        order: { type: Number, default: DEFAULT_ORDER },
         image_url: { type: String, default: '' },
         prices: { type: Schema.Types.Mixed, default: [] },
         attributes: { type: Schema.Types.Mixed, default: [] }

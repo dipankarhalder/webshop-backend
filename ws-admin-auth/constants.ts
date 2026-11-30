@@ -1,0 +1,11 @@
+export const SERVICE_NAME = 'ws-admin-auth';
+export const ADMIN_STATUS_ACTIVE = 'Y';
+export const DEFAULT_ACCESS_TOKEN_EXPIRY = '15m';
+export const DEFAULT_REFRESH_TOKEN_EXPIRY = '7d';
+export const REFRESH_TOKEN_COOKIE_NAME = 'refreshToken';
+export const REFRESH_TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+export const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+export const DEFAULT_AUTH_RATE_LIMIT_MAX = 30;
+export const PASSWORD_MIN_LENGTH = 4;
+export const SIGNUP_PASSWORD_MIN_LENGTH = 6;
+export const PASSWORD_MAX_LENGTH = 64;
