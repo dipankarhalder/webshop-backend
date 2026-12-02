@@ -18,6 +18,7 @@ import { signUpRouter } from './routes/signup';
 import { refreshTokenRouter } from './routes/refresh-token';
 import { currentUserRouter } from './routes/current-user';
 import { signoutUserRouter } from './routes/signout';
+import { bootstrapStatusRouter } from './routes/bootstrap-status';
 import {
     AUTH_RATE_LIMIT_WINDOW_MS,
     DEFAULT_AUTH_RATE_LIMIT_MAX,
@@ -58,6 +59,7 @@ app.use(signInRouter);
 app.use(signUpRouter);
 app.use(refreshTokenRouter);
 app.use(currentUserRouter);
+app.use(bootstrapStatusRouter);
 app.use(signoutUserRouter);
 app.use(createPingRouter(SERVICE_NAME));
 

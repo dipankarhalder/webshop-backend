@@ -17,6 +17,7 @@ import { addAttributeValuesRouter } from './routes/add-attribute-values';
 import { getAttributesByGameRouter } from './routes/manage-attribute';
 import { getAttributeByIdRouter } from './routes/get-attributes-byid';
 
+import { attributeCrudActionsRouter } from './routes/crud-actions';
 import { SERVICE_NAME } from './constants';
 
 const app = express();
@@ -38,6 +39,7 @@ app.use(addAttributeRouter);
 app.use(addAttributeValuesRouter);
 app.use(getAttributesByGameRouter);
 app.use(getAttributeByIdRouter);
+app.use(attributeCrudActionsRouter);
 app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);

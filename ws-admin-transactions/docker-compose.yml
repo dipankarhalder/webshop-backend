@@ -15,7 +15,7 @@ services:
     working_dir: /app/ws-admin-transactions
     command: npm run dev
     ports:
-      - "3000:3000"
+      - "8007:3000"
     volumes:
       - .:/app/ws-admin-transactions
       - /app/ws-admin-transactions/node_modules

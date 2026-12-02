@@ -15,7 +15,7 @@ services:
     working_dir: /app/ws-admin-attributes
     command: npm run dev
     ports:
-      - "3000:3000"
+      - "8003:3000"
     volumes:
       - .:/app/ws-admin-attributes
       - /app/ws-admin-attributes/node_modules
