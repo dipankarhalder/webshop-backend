@@ -1,6 +1,7 @@
 import http from 'http';
 import compression from 'compression';
 import express, { Express, Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { connectToDatabase, disconnectFromDatabase, isDatabaseReady } from '../db';
 import { logger } from '../logger';
 
@@ -43,11 +44,18 @@ export const createPingRouter = (serviceName: string) => {
     return router;
 };
 
-export const startService = async (app: Express, serviceName: string): Promise<void> => {
+export const startService = async (
+    app: Express,
+    serviceName: string,
+    serviceMongoose?: typeof mongoose
+): Promise<void> => {
     const port = Number(process.env.PORT || 3000);
 
     try {
         await connectToDatabase();
+        if (serviceMongoose && serviceMongoose !== mongoose) {
+            await connectToDatabase(serviceMongoose);
+        }
     } catch (error) {
         logger.error({ err: error, service: serviceName }, 'Initial MongoDB connection failed');
     }
@@ -61,6 +69,9 @@ export const startService = async (app: Express, serviceName: string): Promise<v
         server.close(async () => {
             try {
                 await disconnectFromDatabase();
+                if (serviceMongoose && serviceMongoose !== mongoose) {
+                    await disconnectFromDatabase(serviceMongoose);
+                }
                 logger.info({ service: serviceName }, 'Shutdown complete');
                 process.exit(0);
             } catch (err) {

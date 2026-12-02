@@ -1,3 +1,4 @@
+import { gameCrudActionsRouter } from './routes/crud-actions';
 import express from 'express';
 import 'express-async-error';
 import cors from 'cors';
@@ -42,6 +43,7 @@ app.use(manageGameRouter);
 app.use(syncGameRouter);
 app.use(updateGameRouter);
 app.use(updateFileRouter);
+app.use(gameCrudActionsRouter);
 app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);

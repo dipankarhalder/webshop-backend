@@ -1,3 +1,4 @@
+import { currencyCrudActionsRouter } from './routes/crud-actions';
 import express from 'express';
 import 'express-async-error';
 import cors from 'cors';
@@ -41,6 +42,7 @@ app.use(uploadFileRouter);
 app.use(addVirtualCurrencyRouter);
 app.use(getCurrenciesByGameRouter);
 app.use(getCurrencyByIdRouter);
+app.use(currencyCrudActionsRouter);
 app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);
