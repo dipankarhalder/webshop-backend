@@ -16,13 +16,33 @@ import {
 const router = express.Router();
 
 router.post('/api/v1/auth/signup', [
+    body('first_name')
+        .trim()
+        .notEmpty()
+        .withMessage('Please provide first name.'),
+    body('last_name')
+        .trim()
+        .notEmpty()
+        .withMessage('Please provide last name.'),
     body('admin_email')
         .isEmail()
         .withMessage('Please provide a valid email.'),
     body('admin_password')
         .trim()
         .isLength({ min: 6, max: 64 })
-        .withMessage('Password must be between 6 and 64 characters.')
+        .withMessage('Password must be between 6 and 64 characters.'),
+    body('country')
+        .trim()
+        .notEmpty()
+        .withMessage('Please select a country.'),
+    body('country_code')
+        .trim()
+        .notEmpty()
+        .withMessage('Please provide country dial code.'),
+    body('phone')
+        .trim()
+        .matches(/^[0-9]{5,15}$/)
+        .withMessage('Please provide a valid phone number (5-15 digits).')
 ], currentUser, validateRequest, connectMongo, async (request: Request, response: Response) => {
     const adminCount = await AdminUser.countDocuments({});
     const setupSecret = process.env.ADMIN_SETUP_SECRET;
@@ -40,7 +60,15 @@ router.post('/api/v1/auth/signup', [
         });
     }
 
-    const { admin_email, admin_password } = request.body;
+    const {
+        first_name,
+        last_name,
+        admin_email,
+        admin_password,
+        country,
+        country_code,
+        phone
+    } = request.body;
     const email = admin_email.toLowerCase();
 
     const existing = await AdminUser.findOne({ admin_user_email: email });
@@ -54,8 +82,13 @@ router.post('/api/v1/auth/signup', [
 
     const hashedPassword = await argon2.hash(admin_password);
     const user = await AdminUser.create({
+        first_name: first_name.trim(),
+        last_name: last_name.trim(),
         admin_user_email: email,
         admin_user_password: hashedPassword,
+        country: country.trim(),
+        country_code: country_code.trim(),
+        phone: phone.trim(),
         admin_user_status: 'Y'
     });
 
@@ -77,11 +110,23 @@ router.post('/api/v1/auth/signup', [
     user.refresh_token = await argon2.hash(refreshToken);
     await user.save();
 
+    response.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
     return response.status(201).send({
         status: 1,
         data: {
             admin_user_id: adminUserId,
             admin_user_email: user.admin_user_email,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            country: user.country,
+            country_code: user.country_code,
+            phone: user.phone,
             token: accessToken,
             accessToken,
             refreshToken

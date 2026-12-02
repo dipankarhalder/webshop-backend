@@ -5,12 +5,17 @@ import { logger } from './logger';
 export const getMongoUri = (): string =>
     process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/webshop';
 
-export const connectToDatabase = async (): Promise<void> => {
-    if (mongoose.connection.readyState === 1 || mongoose.connection.readyState === 2) {
+export const connectToDatabase = async (
+    mongooseInstance: typeof mongoose = mongoose
+): Promise<void> => {
+    if (
+        mongooseInstance.connection.readyState === 1 ||
+        mongooseInstance.connection.readyState === 2
+    ) {
         return;
     }
     const uri = getMongoUri();
-    await mongoose.connect(uri, {
+    await mongooseInstance.connect(uri, {
         maxPoolSize: Number(process.env.MONGO_MAX_POOL_SIZE || 20),
         minPoolSize: Number(process.env.MONGO_MIN_POOL_SIZE || 5),
         serverSelectionTimeoutMS: Number(process.env.MONGO_SERVER_SELECTION_TIMEOUT_MS || 5000)
@@ -18,14 +23,18 @@ export const connectToDatabase = async (): Promise<void> => {
     logger.info('Connected to MongoDB');
 };
 
-export const disconnectFromDatabase = async (): Promise<void> => {
-    if (mongoose.connection.readyState !== 0) {
-        await mongoose.connection.close();
+export const disconnectFromDatabase = async (
+    mongooseInstance: typeof mongoose = mongoose
+): Promise<void> => {
+    if (mongooseInstance.connection.readyState !== 0) {
+        await mongooseInstance.connection.close();
         logger.info('MongoDB connection closed');
     }
 };
 
-export const isDatabaseReady = (): boolean => mongoose.connection.readyState === 1;
+export const isDatabaseReady = (
+    mongooseInstance: typeof mongoose = mongoose
+): boolean => mongooseInstance.connection.readyState === 1;
 
 export const connectMongo = async (
     _request: Request,

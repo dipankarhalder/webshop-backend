@@ -1,3 +1,4 @@
+import { itemCrudActionsRouter } from './routes/crud-actions';
 import express from 'express';
 import 'express-async-error';
 import cors from 'cors';
@@ -41,6 +42,7 @@ app.use(addVirtualItemRouter);
 app.use(getItemsByGameRouter);
 app.use(getItemByIdRouter);
 app.use(uploadFileRouter);
+app.use(itemCrudActionsRouter);
 app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);

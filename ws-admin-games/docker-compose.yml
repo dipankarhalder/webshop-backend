@@ -15,7 +15,7 @@ services:
     working_dir: /app/ws-admin-games
     command: npm run dev
     ports:
-      - "3000:3000"
+      - "8002:3000"
     volumes:
       - .:/app/ws-admin-games
       - /app/ws-admin-games/node_modules

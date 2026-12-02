@@ -17,6 +17,7 @@ import { getTransactionRouter } from './routes/get-transaction';
 import { createTransactionRouter } from './routes/create-transaction';
 import { internalPaymentRouter } from './routes/internal-payment';
 
+import { txnCrudActionsRouter } from './routes/crud-actions';
 import { SERVICE_NAME } from './constants';
 
 const app = express();
@@ -38,6 +39,7 @@ app.use(internalPaymentRouter);
 app.use(manageTransactionsRouter);
 app.use(getTransactionRouter);
 app.use(createTransactionRouter);
+app.use(txnCrudActionsRouter);
 app.use(createPingRouter(SERVICE_NAME));
 
 app.use(errorHandler);

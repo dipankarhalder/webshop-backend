@@ -13,7 +13,7 @@ services:
       context: .
       dockerfile: ws-admin-auth/Dockerfile
     ports:
-      - "3001:3000"
+      - "8000:3000"
     environment:
       - SERVICE_NAME=ws-admin-auth
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -27,7 +27,7 @@ services:
       context: .
       dockerfile: ws-admin-settings/Dockerfile
     ports:
-      - "3002:3000"
+      - "8001:3000"
     environment:
       - SERVICE_NAME=ws-admin-settings
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -42,7 +42,7 @@ services:
     volumes:
       - games_media:/app/ws-admin-games/public/images
     ports:
-      - "3003:3000"
+      - "8002:3000"
     environment:
       - SERVICE_NAME=ws-admin-games
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -55,7 +55,7 @@ services:
       context: .
       dockerfile: ws-admin-attributes/Dockerfile
     ports:
-      - "3004:3000"
+      - "8003:3000"
     environment:
       - SERVICE_NAME=ws-admin-attributes
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -70,7 +70,7 @@ services:
     volumes:
       - items_media:/app/ws-admin-items/public/images
     ports:
-      - "3005:3000"
+      - "8004:3000"
     environment:
       - SERVICE_NAME=ws-admin-items
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -85,7 +85,7 @@ services:
     volumes:
       - bundles_media:/app/ws-admin-bundles/public/images
     ports:
-      - "3006:3000"
+      - "8005:3000"
     environment:
       - SERVICE_NAME=ws-admin-bundles
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -100,7 +100,7 @@ services:
     volumes:
       - currency_media:/app/ws-admin-currency/public/images
     ports:
-      - "3007:3000"
+      - "8006:3000"
     environment:
       - SERVICE_NAME=ws-admin-currency
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -113,7 +113,7 @@ services:
       context: .
       dockerfile: ws-admin-transactions/Dockerfile
     ports:
-      - "3008:3000"
+      - "8007:3000"
     environment:
       - SERVICE_NAME=ws-admin-transactions
       - MONGODB_URI=mongodb://mongodb:27017/webshop
@@ -126,7 +126,7 @@ services:
       context: .
       dockerfile: ws-admin-users/Dockerfile
     ports:
-      - "3009:3000"
+      - "8008:3000"
     environment:
       - SERVICE_NAME=ws-admin-users
       - MONGODB_URI=mongodb://mongodb:27017/webshop
